@@ -1,0 +1,57 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Reminder: follow vertical slice pattern and use file-scoped namespaces'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'FILE=\"$CLAUDE_FILE_PATH\"; if [[ \"$FILE\" == *.cs ]]; then dotnet format whitespace --include \"$FILE\" 2>/dev/null; fi'"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'if echo \"$CLAUDE_BASH_COMMAND\" | grep -q \"dotnet ef migrations add\"; then echo \"Migration created — remember to review the generated SQL before applying.\"; fi'"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'if command -v powershell.exe &>/dev/null; then powershell.exe -Command \"[System.Windows.Forms.MessageBox]::Show(\\\"$CLAUDE_NOTIFICATION\\\", \\\"Claude Code\\\")\" 2>/dev/null; fi'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'echo \"Session ended. Run dotnet build to verify final state.\"'"
+          }
+        ]
+      }
+    ]
+  }
+}
